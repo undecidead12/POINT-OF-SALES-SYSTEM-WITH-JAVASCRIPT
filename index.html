@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System | Order Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #eef2f5 0%, #d9e2ec 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+        .pos-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+        /* header */
+        .header {
+            background: #1e2f3e;
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+        .header h1 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+        }
+        .header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.8;
+        }
+        /* two columns */
+        .pos-main {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .products-panel {
+            flex: 1.2;
+            background: #fafcff;
+            padding: 1.8rem;
+            border-right: 1px solid #e6edf4;
+        }
+        .cart-panel {
+            flex: 2;
+            background: white;
+            padding: 1.8rem;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0 0 1.2rem 0;
+            color: #1e2f3e;
+            border-left: 5px solid #2c7da0;
+            padding-left: 0.8rem;
+        }
+        /* product grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+        .product-card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            border: 1px solid #eef2f5;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -8px rgba(0,0,0,0.1);
+            border-color: #cbdde9;
+        }
+        .product-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 0.5rem 0 0.2rem;
+        }
+        .product-price {
+            color: #2c7da0;
+            font-weight: 600;
+            margin: 0.3rem 0;
+        }
+        .add-btn {
+            background: #2c7da0;
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+        }
+        .add-btn:hover {
+            background: #1f5e7a;
+            transform: scale(0.97);
+        }
+        /* cart table */
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .cart-table th, .cart-table td {
+            text-align: left;
+            padding: 1rem 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .cart-table th {
+            color: #2d3e50;
+            font-weight: 600;
+        }
+        .quantity-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .qty-btn {
+            background: #edf2f7;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 40%;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .qty-btn:hover {
+            background: #cbd5e1;
+        }
+        .remove-item {
+            background: #fee2e2;
+            border: none;
+            padding: 0.3rem 0.7rem;
+            border-radius: 1.5rem;
+            cursor: pointer;
+            color: #b91c1c;
+            font-weight: 500;
+        }
+        .remove-item:hover {
+            background: #fecaca;
+        }
+        .total-row {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e2f3e;
+            text-align: right;
+            margin-top: 1rem;
+            padding: 1rem 0;
+            border-top: 2px solid #cbdde9;
+        }
+        .empty-cart-msg {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+        }
+        footer {
+            background: #f8fafc;
+            padding: 1rem 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #5b6e8c;
+            border-top: 1px solid #e6edf4;
+        }
+        @media (max-width: 780px) {
+            .pos-main {
+                flex-direction: column;
+            }
+            .products-panel, .cart-panel {
+                border-right: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="pos-container">
+    <div class="header">
+        <h1>🍽️ POS System · Order Manager</h1>
+        <p>Add items | Adjust quantity | Remove products — real‑time total</p>
+    </div>
+
+    <div class="pos-main">
+        <!-- PRODUCTS SECTION -->
+        <div class="products-panel">
+            <div class="section-title">📦 Menu</div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+
+        <!-- CART SECTION -->
+        <div class="cart-panel">
+            <div class="section-title">🛒 Current Order</div>
+            <div id="cartContainer">
+                <table class="cart-table">
+                    <thead>
+                        <tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Row total</th><th></th></tr>
+                    </thead>
+                    <tbody id="cartBody"></tbody>
+                </table>
+                <div id="cartEmptyMsg" class="empty-cart-msg">Your order is empty — add some products</div>
+                <div class="total-row" id="totalDisplay">Total: ₱0.00</div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        ⚡ Working order system — add, modify, remove | No finalize button (instructed)
+    </footer>
+</div>
+
+<script>
+    // ---------- PRODUCT DATABASE (JavaScript objects) ----------
+    const products = [
+        { id: 1, name: "🍔 Classic Burger", price: 120 },
+        { id: 2, name: "🍟 Crispy Fries", price: 55 },
+        { id: 3, name: "🥤 Soft Drink", price: 35 },
+        { id: 4, name: "🍕 Pepperoni Pizza", price: 210 },
+        { id: 5, name: "🥗 Caesar Salad", price: 95 },
+        { id: 6, name: "🍦 Ice Cream", price: 49 }
+    ];
+
+    // Cart array: each item { id, name, price, quantity }
+    let cart = [];
+
+    // DOM elements
+    const productsGrid = document.getElementById('productsGrid');
+    const cartBody = document.getElementById('cartBody');
+    const cartEmptyMsg = document.getElementById('cartEmptyMsg');
+    const totalDisplay = document.getElementById('totalDisplay');
+
+    // Helper: render product list
+    function renderProducts() {
+        productsGrid.innerHTML = '';
+        products.forEach(product => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <div class="product-name">${product.name}</div>
+                <div class="product-price">₱${product.price.toFixed(2)}</div>
+                <button class="add-btn" data-id="${product.id}">➕ Add to order</button>
+            `;
+            productsGrid.appendChild(card);
+        });
+
+        // attach event listeners to newly created buttons
+        document.querySelectorAll('.add-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const productId = parseInt(btn.dataset.id);
+                addToCart(productId);
+            });
+        });
+    }
+
+    // Add product to cart (or increase quantity if already present)
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product) return;
+
+        const existingItem = cart.find(item => item.id === productId);
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                quantity: 1
+            });
+        }
+        renderCart();
+    }
+
+    // Update quantity (delta = +1 or -1)
+    function updateQuantity(itemId, delta) {
+        const item = cart.find(i => i.id === itemId);
+        if (!item) return;
+        const newQty = item.quantity + delta;
+        if (newQty <= 0) {
+            // remove item if quantity becomes 0 or negative
+            cart = cart.filter(i => i.id !== itemId);
+        } else {
+            item.quantity = newQty;
+        }
+        renderCart();
+    }
+
+    // Remove item entirely
+    function removeItem(itemId) {
+        cart = cart.filter(i => i.id !== itemId);
+        renderCart();
+    }
+
+    // Calculate total price
+    function getTotal() {
+        return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    }
+
+    // Render cart table and total
+    function renderCart() {
+        if (!cartBody) return;
+        cartBody.innerHTML = '';
+        if (cart.length === 0) {
+            cartEmptyMsg.style.display = 'block';
+            totalDisplay.innerText = `Total: ₱0.00`;
+            return;
+        }
+        cartEmptyMsg.style.display = 'none';
+
+        cart.forEach(item => {
+            const row = document.createElement('tr');
+            const rowTotal = item.price * item.quantity;
+            row.innerHTML = `
+                <td style="font-weight:500;">${item.name}</td>
+                <td>
+                    <div class="quantity-control">
+                        <button class="qty-btn" data-id="${item.id}" data-delta="-1">−</button>
+                        <span style="min-width: 25px; text-align:center;">${item.quantity}</span>
+                        <button class="qty-btn" data-id="${item.id}" data-delta="+1">+</button>
+                    </div>
+                </td>
+                <td>₱${item.price.toFixed(2)}</td>
+                <td>₱${rowTotal.toFixed(2)}</td>
+                <td><button class="remove-item" data-id="${item.id}">✖ Remove</button></td>
+            `;
+            cartBody.appendChild(row);
+        });
+
+        // attach quantity buttons events
+        document.querySelectorAll('.qty-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                const delta = parseInt(btn.dataset.delta);
+                updateQuantity(id, delta);
+            });
+        });
+
+        // attach remove buttons events
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                removeItem(id);
+            });
+        });
+
+        const total = getTotal();
+        totalDisplay.innerText = `Total: ₱${total.toFixed(2)}`;
+    }
+
+    // Initial render
+    renderProducts();
+    renderCart();
+</script>
+</body>
+</html>
